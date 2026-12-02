@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Лунная ферма</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#1a0f0d;--panel:#26160f;--line:#3d2518;--ink:#f2dccb;--dim:#a08572;--accent:#d9622b;--ok:#7bd88f;--soil:#3a1c16}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,sans-serif;padding:10px;padding-bottom:30px}
+.top{display:flex;gap:8px;margin-bottom:10px}
+.chip{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:700}
+.chip small{display:block;font-weight:400;color:var(--dim);font-size:11px}
+.snd{flex:0 0 46px;font-size:20px;text-align:center;padding:10px 0}
+.dome{background:linear-gradient(#3a1a14,#1a0f0d 70%);border:1px solid var(--line);border-radius:90px 90px 16px 16px;padding:26px 18px 18px;margin-bottom:10px;position:relative}
+.dome .tag{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--dim)}
+.grid{display:grid;gap:5px}
+.plot{aspect-ratio:1;background:var(--soil);border:1px solid #1d0d0a;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:inherit;position:relative;overflow:hidden}
+.plot.dry{box-shadow:inset 0 0 0 2px #4aa3df}
+.plot.ripe{box-shadow:inset 0 0 0 2px var(--ok);animation:p 1s infinite alternate}
+.plot i{position:absolute;left:0;bottom:0;height:5px;background:var(--ok)}
+.plot b{position:absolute;top:2px;font-size:10px;color:#9ecbec;font-weight:400}
+@keyframes p{to{background:#4a2a1c}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+h3{margin:0 0 8px;font-size:15px}
+.seeds{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seed{background:#1f120d;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
+.seed.sel{border-color:#cfe9d6;background:#2c1d16}
+.seed.lock{opacity:.45}
+.seed small{display:block;color:var(--dim);font-size:11px}
+.drill{width:100%;border:0;border-radius:12px;padding:14px;font:700 16px system-ui;color:#fff;background:linear-gradient(#e0743a,#a8431c);display:flex;justify-content:space-between}
+.drill:active{transform:scale(.98)}
+.up{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);gap:8px}
+.up:first-of-type{border-top:0}
+.up small{display:block;color:var(--dim);font-size:12px}
+.buy{background:#1f120d;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--dim);font-weight:700;min-width:70px}
+.buy.ok{color:var(--ink);border-color:var(--accent)}
+.buy.max{border-color:transparent}
+.hint{color:var(--dim);font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="chip" id="w"></div><div class="chip" id="kr"></div><div class="chip" id="cyc"></div><div class="chip snd" id="snd" data-a="mute"></div>
+</div>
+<div class="dome"><span class="tag" id="tag"></span><div class="grid" id="grid"></div></div>
+<div class="card"><h3>Семена</h3><div class="seeds" id="seeds"></div>
+<div class="hint">Выбери семена и нажми на пустую грядку. Росток поливается нажатием (−1 вода), спелое — собирается.</div></div>
+<div class="card"><h3>Ледяной бур</h3><button class="drill" data-a="drill"><span>Бурить лёд</span><span id="dg"></span></button>
+<div class="hint">Подо льдом реголита — вся вода фермы.</div></div>
+<div class="card"><h3>Улучшения</h3><div id="ups"></div></div>
+<button class="buy" style="width:100%" data-a="reset">Начать заново</button>
+<script>
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+const CROPS=[
+ {id:'potato',n:'Картофель',e:'🥔',cost:5,sell:12,t:14,at:0},
+ {id:'salad',n:'Салат',e:'🥬',cost:12,sell:30,t:24,at:0},
+ {id:'tomato',n:'Томат',e:'🍅',cost:40,sell:100,t:45,at:150},
+ {id:'berry',n:'Клубника',e:'🍓',cost:120,sell:300,t:70,at:600},
+ {id:'cactus',n:'Кристальный кактус',e:'🌵',cost:400,sell:1000,t:120,at:2000}];
+const UPS=[
+ {id:'dome',n:'Расширить купол',d:'',base:90,max:3},
+ {id:'tip',n:'Алмазная коронка',d:'+1 воды за бурение',base:30,max:3},
+ {id:'tank',n:'Бак побольше',d:'+20 к запасу воды',base:40,max:3},
+ {id:'auto',n:'Автобур',d:'Сам добывает воду',base:150,max:3},
+ {id:'drone',n:'Дрон-поливальщик',d:'Сам поливает ростки',base:260,max:3}];
+const KEY='moonfarm1',MAXG=49;
+const fresh=()=>({w:5,kr:10,earned:0,sel:'potato',t:0,mute:false,ts:0,u:{dome:0,tip:0,tank:0,auto:0,drone:0},g:Array(MAXG).fill(null),ta:0,td:0});
+function norm(o){const f=fresh();o=Object.assign(f,o||{});o.u=Object.assign(fresh().u,o.u);while(o.g.length<MAXG)o.g.push(null);return o}
+let S; try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=fresh()}
+const size=()=>4+S.u.dome, cap=()=>20+S.u.tank*20, per=()=>1+S.u.tip;
+const cost=u=>Math.round(u.base*Math.pow(1.8,S.u[u.id]));
+const night=()=>(S.t%120)>=60;
+const $=id=>document.getElementById(id);
+
+/* ---------- ЗВУК (синтезируется, файлы не нужны) ---------- */
+let ac;
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+function snd(k){
+ if(S.mute)return; unlock(); if(!ac)return;
+ const t=ac.currentTime;
+ const b=(f,d,dl,ty,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t+dl);g.gain.setValueAtTime(v||.12,t+dl);g.gain.exponentialRampToValueAtTime(.001,t+dl+d);o.connect(g);g.connect(ac.destination);o.start(t+dl);o.stop(t+dl+d+.02)};
+ if(k==='drill'){b(130,.1,0,'square',.08);b(95,.1,.05,'sawtooth',.07)}
+ else if(k==='plant'){b(300,.09,0,'triangle');b(380,.09,.06,'triangle')}
+ else if(k==='water'){b(600,.1,0);b(820,.12,.07)}
+ else if(k==='harvest'){b(523,.1,0);b(659,.1,.08);b(784,.18,.16)}
+ else if(k==='buy'){b(660,.08,0,'triangle');b(880,.16,.08,'triangle')}
+ else if(k==='err'){b(150,.16,0,'square',.07)}
+}
+
+/* ---------- СОХРАНЕНИЕ: телефон + облако Telegram ---------- */
+let lastCloud=0;
+function pack(){S.ts=Date.now();S.g.forEach(p=>{if(p)p.p=Math.round(p.p*1000)/1000});return JSON.stringify(S)}
+function save(cloud){
+ let s; try{s=pack();localStorage.setItem(KEY,s)}catch(e){}
+ try{
+  if(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')&&s&&s.length<4000&&(cloud||Date.now()-lastCloud>15000)){
+   lastCloud=Date.now();tg.CloudStorage.setItem(KEY,s,()=>{});
+  }
+ }catch(e){}
+}
+function loadCloud(){
+ try{
+  if(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'))
+   tg.CloudStorage.getItem(KEY,(e,v)=>{
+    if(e||!v)return;
+    try{const c=norm(JSON.parse(v));if(c.ts>(S.ts||0)){S=c;catchup((Date.now()-c.ts)/1000);render()}}catch(x){}
+   });
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
+
+/* ---------- ИГРА ---------- */
+function drill(n){S.w=Math.min(cap(),S.w+n)}
+function water(i){const p=S.g[i];if(p&&p.s==='dry'&&S.w>=1){S.w--;p.s='grow';return true}return false}
+function act(a,x){
+ if(a==='mute'){S.mute=!S.mute;if(!S.mute)snd('buy')}
+ else if(a==='drill'){drill(per());snd('drill')}
+ else if(a==='seed'){if(S.earned>=CROPS[x].at){S.sel=CROPS[x].id;snd('plant')}else snd('err')}
+ else if(a==='plot'){
+  const p=S.g[x];
+  if(!p){const c=CROPS.find(c=>c.id===S.sel);
+   if(S.kr>=c.cost&&S.earned>=c.at){S.kr-=c.cost;S.g[x]={c:c.id,s:'dry',p:0};snd('plant')}else snd('err')}
+  else if(p.s==='dry'){water(x)?snd('water'):snd('err')}
+  else if(p.s==='ripe'){const c=CROPS.find(c=>c.id===p.c);S.kr+=c.sell;S.earned+=c.sell;S.g[x]=null;snd('harvest')}}
+ else if(a==='up'){const u=UPS[x];const c=cost(u);if(S.u[u.id]<u.max&&S.kr>=c){S.kr-=c;S.u[u.id]++;snd('buy')}else snd('err')}
+ else if(a==='reset'){if(confirm('Удалить весь прогресс?')){const m=S.mute;S=fresh();S.mute=m}}
+ if(tg&&tg.HapticFeedback&&a!=='reset'&&a!=='mute')tg.HapticFeedback.impactOccurred('light');
+ render();save();
+}
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();
+ act(b.dataset.a,b.dataset.x===undefined?undefined:+b.dataset.x);
+});
+function tick(dt){
+ S.t+=dt;
+ if(S.kr<5&&!S.g.some(p=>p))S.kr=5;
+ const m=night()?0.5:1;
+ S.g.forEach(p=>{if(p&&p.s==='grow'){const c=CROPS.find(c=>c.id===p.c);p.p+=dt*m/c.t;if(p.p>=1){p.p=1;p.s='ripe'}}});
+ if(S.u.auto){S.ta+=dt;const iv=3/S.u.auto;if(S.ta>=iv){S.ta=0;drill(1)}}
+ if(S.u.drone){S.td+=dt;const iv=4/S.u.drone;if(S.td>=iv){S.td=0;const i=S.g.findIndex(p=>p&&p.s==='dry');if(i>=0)water(i)}}
+}
+function catchup(sec){sec=Math.min(Math.max(sec,0),3600);while(sec>0){const d=Math.min(1,sec);tick(d);sec-=d}}
+function render(){
+ $('w').innerHTML='💧 '+Math.floor(S.w)+' / '+cap()+'<small>вода</small>';
+ $('kr').innerHTML='🪙 '+S.kr+' кр<small>кредиты</small>';
+ $('cyc').innerHTML=(night()?'🌙 Ночь':'☀️ День')+'<small>рост ×'+(night()?'0,5':'1')+'</small>';
+ $('snd').textContent=S.mute?'🔇':'🔊';
+ $('tag').textContent=night()?'Ночь · рост ×0,5':'День · рост ×1';
+ const n=size(),g=$('grid');g.style.gridTemplateColumns='repeat('+n+',1fr)';
+ g.style.fontSize=({4:26,5:22,6:18,7:15})[n]+'px';
+ let h='';
+ for(let i=0;i<n*n;i++){
+  const p=S.g[i];
+  if(!p){h+='<div class="plot" data-a="plot" data-x="'+i+'"></div>';continue}
+  const c=CROPS.find(c=>c.id===p.c);
+  const ic=p.s==='ripe'?c.e:(p.p>0.5?'🌿':'🌱');
+  h+='<div class="plot '+p.s+'" data-a="plot" data-x="'+i+'">'+(p.s==='dry'&&n<6?'<b>полить</b>':'')+ic+(p.s==='grow'?'<i style="width:'+(p.p*100)+'%"></i>':'')+'</div>';
+ }
+ g.innerHTML=h;
+ $('seeds').innerHTML=CROPS.map((c,i)=>{
+  const lock=S.earned<c.at;
+  return '<div class="seed'+(S.sel===c.id?' sel':'')+(lock?' lock':'')+'" data-a="seed" data-x="'+i+'">'+c.e+' <b>'+c.n+'</b><small>Семена: '+c.cost+' кр<br>Урожай: '+c.sell+' кр · '+c.t+' с'+(lock?'<br>🔒 откроется с '+c.at+' кр дохода':'')+'</small></div>';
+ }).join('');
+ $('dg').textContent='+'+per()+' воды';
+ $('ups').innerHTML=UPS.map((u,i)=>{
+  const lv=S.u[u.id],mx=lv>=u.max,c=cost(u);
+  const d=u.id==='dome'?(mx?'Максимум: 7×7':'Поле станет '+(n+1)+'×'+(n+1)):u.d;
+  return '<div class="up"><div>'+u.n+' <span style="color:var(--dim)">'+'●'.repeat(lv)+'○'.repeat(u.max-lv)+'</span><small>'+d+'</small></div><button class="buy '+(mx?'max':(S.kr>=c?'ok':''))+'" '+(mx?'':'data-a="up" data-x="'+i+'"')+'>'+(mx?'макс':c+' кр')+'</button></div>';
+ }).join('');
+}
+if(S.ts)catchup((Date.now()-S.ts)/1000);
+let last=performance.now();
+setInterval(()=>{const now=performance.now();tick(Math.min(1,(now-last)/1000));last=now;render()},250);
+setInterval(()=>save(),5000);
+render();loadCloud();
+</script>
+</body>
+</html>
