@@ -44,12 +44,13 @@ h3{margin:0 0 8px;font-size:15px}
 .modal .box{background:var(--panel);border:1px solid var(--accent);border-radius:16px;padding:16px;max-width:360px;width:100%}
 .modal button{display:block;width:100%;margin-top:8px;text-align:left}
 .t{display:none}
-body[data-tab=farm] .t-farm,body[data-tab=up] .t-up,body[data-tab=bank] .t-bank{display:block}
+body[data-tab=farm] .t-farm,body[data-tab=up] .t-up,body[data-tab=bank] .t-bank,body[data-tab=rb] .t-rb{display:block}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
 .nav button{flex:1;background:none;border:0;color:var(--dim);font-size:20px;padding:8px 0 6px;position:relative;display:flex;flex-direction:column;align-items:center}
 .nav span{font-size:11px;margin-top:2px}
 .nav u{position:absolute;top:4px;right:26%;color:var(--accent);font-size:12px;text-decoration:none}
-body[data-tab=farm] .nav [data-x="0"],body[data-tab=up] .nav [data-x="1"],body[data-tab=bank] .nav [data-x="2"]{color:var(--ink);background:#33201a}
+body[data-tab=farm] .nav [data-x="0"],body[data-tab=up] .nav [data-x="1"],body[data-tab=bank] .nav [data-x="2"],body[data-tab=rb] .nav [data-x="3"]{color:var(--ink);background:#33201a}
+.bar{height:8px;background:#1f120d;border-radius:6px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--accent)}
 </style>
 </head>
 <body data-tab="farm">
@@ -64,8 +65,9 @@ body[data-tab=farm] .nav [data-x="0"],body[data-tab=up] .nav [data-x="1"],body[d
 <div class="hint" id="shint">Выбери семена и нажми на пустую грядку. Росток поливается нажатием (−1 вода), спелое — собирается.</div></div>
 <div class="card t t-up"><h3>Улучшения</h3><div id="ups"></div></div>
 <div class="card t t-bank" id="bank"></div>
+<div class="card t t-rb" id="rbc"></div>
 <button class="buy t t-up" style="width:100%" data-a="reset">Начать заново</button>
-<nav class="nav"><button data-a="tab" data-x="0">🌱<span>Ферма</span></button><button data-a="tab" data-x="1">🛠<span>Улучшения</span><u id="nb1"></u></button><button data-a="tab" data-x="2">🏦<span>Банк</span><u id="nb2"></u></button></nav>
+<nav class="nav"><button data-a="tab" data-x="0">🌱<span>Ферма</span></button><button data-a="tab" data-x="1">🛠<span>Улучшения</span><u id="nb1"></u></button><button data-a="tab" data-x="2">🏦<span>Банк</span><u id="nb2"></u></button><button data-a="tab" data-x="3">♻️<span>Перерожд.</span><u id="nb3"></u></button></nav>
 <script>
 const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
 const CROPS=[
@@ -79,34 +81,42 @@ const CROPS=[
  {id:'melon',n:'Арбуз',e:'🍉',cost:300,sell:800,t:100,at:1500},
  {id:'cactus',n:'Кристальный кактус',e:'🌵',cost:400,sell:1000,t:120,at:2000},
  {id:'flower',n:'Звёздный цветок',e:'🌸',cost:800,sell:2200,t:150,at:4000},
- {id:'gold',n:'Золотой ананас',e:'🍍',cost:1500,sell:4500,t:200,at:8000}];
+ {id:'gold',n:'Золотой ананас',e:'🍍',cost:1500,sell:4500,t:200,at:8000},
+ {id:'orchid',n:'Лунная орхидея',e:'🌺',cost:4000,sell:13000,t:260,at:20000,rb:1},
+ {id:'lotus',n:'Кристальный лотос',e:'💠',cost:12000,sell:42000,t:330,at:80000,rb:3}];
 const UPS=[
- {id:'tip',n:'Алмазная коронка',d:'+1 воды за бурение',base:30,max:3},
- {id:'tank',n:'Бак побольше',d:'+20 к запасу воды',base:40,max:3},
- {id:'seedd',n:'Семенной банк',d:'Семена дешевле на 8%',base:80,max:3},
+ {id:'tip',n:'Алмазная коронка',d:'+1 воды за бурение',base:30,max:5},
+ {id:'tank',n:'Бак побольше',d:'+20 к запасу воды',base:40,max:5},
+ {id:'seedd',n:'Семенной банк',d:'Семена дешевле на 6%',base:80,max:5},
  {id:'dome',n:'Расширить купол',d:'',base:90,max:3},
  {id:'grow',n:'Гидропоника',d:'Растения растут на 10% быстрее',base:100,max:5},
- {id:'luck',n:'Генетика',d:'+5% к шансу золотого урожая (×3)',base:120,max:2},
- {id:'wtr',n:'Экономный полив',d:'15% шанс, что полив не тратит воду',base:120,max:3},
- {id:'auto',n:'Автобур',d:'Сам добывает воду',base:150,max:3},
+ {id:'luck',n:'Генетика',d:'+2% к шансу золотого урожая (×3)',base:120,max:5},
+ {id:'wtr',n:'Экономный полив',d:'12% шанс, что полив не тратит воду',base:120,max:4},
+ {id:'auto',n:'Автобур',d:'Сам добывает воду',base:150,max:4},
  {id:'sell',n:'Торговый контракт',d:'+5% к цене продажи урожая',base:150,max:5},
- {id:'lamp',n:'Ночные лампы',d:'Ночью растения растут быстрее',base:200,max:3},
- {id:'drone',n:'Дрон-поливальщик',d:'Сам поливает ростки',base:260,max:3},
- {id:'bankb',n:'Личный банкир',d:'+2% к ставке вкладов',base:300,max:3},
- {id:'dbl',n:'Двойной урожай',d:'10% шанс удвоить урожай при сборе',base:400,max:3},
- {id:'lawyer',n:'Юрист',d:'Налоговая берёт на 3% меньше',base:500,max:3},
- {id:'harv',n:'Дрон-сборщик',d:'Сам собирает спелый урожай',base:600,max:3},
- {id:'sow',n:'Сеялка',d:'Сама сажает выбранные семена',base:800,max:3}];
+ {id:'sprout',n:'Ускоритель всходов',d:'Новые ростки стартуют с +4% роста',base:180,max:5},
+ {id:'lamp',n:'Ночные лампы',d:'Ночью растения растут быстрее',base:200,max:5},
+ {id:'soil',n:'Плодородная почва',d:'8% шанс, что грядка сама даёт новый росток',base:250,max:5},
+ {id:'drone',n:'Дрон-поливальщик',d:'Сам поливает ростки',base:260,max:4},
+ {id:'bankb',n:'Личный банкир',d:'+2% к ставке вкладов',base:300,max:4},
+ {id:'analyst',n:'Аналитик рынка',d:'Падение цен меньше на 4%',base:350,max:5},
+ {id:'dbl',n:'Двойной урожай',d:'6% шанс удвоить урожай при сборе',base:400,max:5},
+ {id:'bribe',n:'Связи в инспекции',d:'Взятку отвергают реже на 4%',base:450,max:5},
+ {id:'lawyer',n:'Юрист',d:'Налоговая берёт на 2% меньше',base:500,max:5},
+ {id:'harv',n:'Дрон-сборщик',d:'Сам собирает спелый урожай',base:600,max:4},
+ {id:'shift',n:'Ночная смена',d:'+1 ч работы фермы, пока тебя нет',base:700,max:5},
+ {id:'sow',n:'Сеялка',d:'Сама сажает выбранные семена',base:800,max:4}];
 const KEY='moonfarm1',MAXG=49;
-const fresh=()=>({w:5,kr:10,earned:0,sel:'potato',t:0,mute:false,ts:0,th:0,tp:0,bank:null,tax:false,taxTs:0,u:{dome:0,tip:0,tank:0,auto:0,drone:0,luck:0,seedd:0,grow:0,wtr:0,sell:0,lamp:0,bankb:0,dbl:0,lawyer:0,harv:0,sow:0},g:Array(MAXG).fill(null),ta:0,td:0});
+const fresh=()=>({w:5,kr:10,earned:0,sel:'potato',t:0,mute:false,ts:0,rb:0,th:0,tp:0,bank:null,tax:false,taxTs:0,u:{dome:0,tip:0,tank:0,auto:0,drone:0,luck:0,seedd:0,grow:0,wtr:0,sell:0,lamp:0,bankb:0,dbl:0,lawyer:0,harv:0,sow:0,sprout:0,soil:0,analyst:0,bribe:0,shift:0},g:Array(MAXG).fill(null),ta:0,td:0});
 function norm(o){const f=fresh();o=Object.assign(f,o||{});o.u=Object.assign(fresh().u,o.u);while(o.g.length<MAXG)o.g.push(null);return o}
 let S; try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=fresh()}
 const size=()=>4+S.u.dome, cap=()=>20+S.u.tank*20, per=()=>1+S.u.tip;
-const cost=u=>Math.round(u.base*Math.pow(1.8,S.u[u.id]));
+const xm=()=>1+.1*S.rb,infl=()=>1+.05*S.rb,rbCost=()=>Math.round(25000*Math.pow(2.2,S.rb));
+const cost=u=>Math.round(u.base*infl()*Math.pow(2,S.u[u.id]));
 const night=()=>(S.t%120)>=60;
 const left=()=>night()?120-(S.t%120):60-(S.t%120);
-const nmul=()=>night()?[.5,.7,.85,1][S.u.lamp]:1;
-const taxRate=()=>.15-.03*S.u.lawyer;
+const nmul=()=>night()?[.5,.6,.7,.8,.9,1][S.u.lamp]:1;
+const taxRate=()=>.15-.02*S.u.lawyer;
 const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
 const $=id=>document.getElementById(id);
 
@@ -152,34 +162,38 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)}
 
 /* ---------- ИГРА ---------- */
 const PER=900000;
-function mult(i){const p=Math.floor(Date.now()/PER);const h=Math.sin(p*12.9898+(i+1)*78.233)*43758.5453;const f=h-Math.floor(h);return f<.33?.8:f<.66?1:1.25}
-const price=i=>Math.round(CROPS[i].sell*mult(i)*(1+.05*S.u.sell));
-const seedCost=c=>Math.max(1,Math.round(c.cost*(1-.08*S.u.seedd)));
-function plant(x){const c=CROPS.find(c=>c.id===S.sel),k=seedCost(c);if(!S.g[x]&&S.kr>=k&&S.earned>=c.at){S.kr-=k;S.g[x]={c:c.id,s:'dry',p:0};return true}return false}
-function harvest(x,auto){const p=S.g[x];const ci=CROPS.findIndex(c=>c.id===p.c);let v=price(ci);const gold=Math.random()<.05+.05*S.u.luck,dbl=Math.random()<.1*S.u.dbl;if(gold)v*=3;if(dbl)v*=2;S.kr+=v;S.earned+=v;S.g[x]=null;if(!auto)snd(gold?'gold':'harvest');else if(gold)snd('gold');if(!auto||gold)pop((gold?'✨ ЗОЛОТО ×3  ':'')+(dbl?'🌾 ×2  ':'')+'+'+v+' кр',gold)}
+function mult(i){const p=Math.floor(Date.now()/PER);const h=Math.sin(p*12.9898+(i+1)*78.233)*43758.5453;const f=h-Math.floor(h);return f<.33?.8+.04*S.u.analyst:f<.66?1:1.25}
+const price=i=>Math.round(CROPS[i].sell*mult(i)*(1+.05*S.u.sell)*xm());
+const seedCost=c=>Math.max(1,Math.round(c.cost*(1-.06*S.u.seedd)*infl()));
+function ask(m,f){if(tg&&tg.showConfirm&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.2'))tg.showConfirm(m,ok=>{if(ok)f()});else if(confirm(m))f()}
+function plant(x){const c=CROPS.find(c=>c.id===S.sel),k=seedCost(c);if(!S.g[x]&&S.kr>=k&&S.earned>=c.at&&S.rb>=(c.rb||0)){S.kr-=k;S.g[x]={c:c.id,s:'dry',p:.04*S.u.sprout};return true}return false}
+function harvest(x,auto){const p=S.g[x];const ci=CROPS.findIndex(c=>c.id===p.c);let v=price(ci);const gold=Math.random()<.05+.02*S.u.luck,dbl=Math.random()<.06*S.u.dbl;if(gold)v*=3;if(dbl)v*=2;S.kr+=v;S.earned+=v;S.g[x]=null;if(Math.random()<.08*S.u.soil)S.g[x]={c:p.c,s:'dry',p:0};if(!auto)snd(gold?'gold':'harvest');else if(gold)snd('gold');if(!auto||gold)pop((gold?'✨ ЗОЛОТО ×3  ':'')+(dbl?'🌾 ×2  ':'')+'+'+fmtN(v)+' кр',gold)}
+const SFX=['','к','м','b','t','qa','qi','sx'];
+function fmtN(n){n=Math.floor(n);if(n<1000)return String(n);if(n>=1e24)return n.toExponential(2).replace('+','').replace('.',',');let i=Math.min(Math.floor(Math.log10(n)/3),SFX.length-1),v=n/Math.pow(1000,i);while(i>0&&v<1){i--;v*=1000}const d=v<10?2:v<100?1:0,k=Math.pow(10,d);let t=(Math.floor(v*k+1e-6)/k).toFixed(d);if(d)t=t.replace(/0+$/,'').replace(/\.$/,'');return t.replace('.',',')+SFX[i]}
 const fmt=ms=>{const m=Math.max(1,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+' ч '+m%60+' мин':m+' мин'};
 let tt;function pop(t,g){const e=$('toast');e.textContent=t;e.className='toast show'+(g?' gold':'');clearTimeout(tt);tt=setTimeout(()=>e.className='toast',2200)}
 function drill(n){S.w=Math.min(cap(),S.w+n)}
-function water(i){const p=S.g[i];if(p&&p.s==='dry'&&S.w>=1){if(Math.random()>=.15*S.u.wtr)S.w--;p.s='grow';return true}return false}
+function water(i){const p=S.g[i];if(p&&p.s==='dry'&&S.w>=1){if(Math.random()>=.12*S.u.wtr)S.w--;p.s='grow';return true}return false}
 function act(a,x){
  if(a==='mute'){S.mute=!S.mute;if(!S.mute)snd('buy')}
  else if(a==='drill'){drill(per());snd('drill')}
- else if(a==='seed'){if(S.earned>=CROPS[x].at){S.sel=CROPS[x].id;snd('plant')}else snd('err')}
+ else if(a==='seed'){if(S.earned>=CROPS[x].at&&S.rb>=(CROPS[x].rb||0)){S.sel=CROPS[x].id;snd('plant')}else snd('err')}
  else if(a==='plot'){
   const p=S.g[x];
   if(!p){plant(x)?snd('plant'):snd('err')}
   else if(p.s==='dry'){water(x)?snd('water'):snd('err')}
   else if(p.s==='ripe')harvest(x,false)}
  else if(a==='dep'){if(!S.bank&&S.kr>=50){const L=x?{h:12,r:.2+.02*S.u.bankb}:{h:4,r:.08+.02*S.u.bankb};const amt=S.kr;S.kr=0;S.bank={amt,ret:Math.round(amt*(1+L.r)),at:Date.now()+L.h*3600e3};snd('buy')}else snd('err')}
- else if(a==='take'){if(S.bank&&Date.now()>=S.bank.at){S.kr+=S.bank.ret;S.earned+=S.bank.ret-S.bank.amt;pop('🏦 +'+S.bank.ret+' кр',true);S.bank=null;snd('gold')}else snd('err')}
+ else if(a==='take'){if(S.bank&&Date.now()>=S.bank.at){S.kr+=S.bank.ret;S.earned+=S.bank.ret-S.bank.amt;pop('🏦 +'+fmtN(S.bank.ret)+' кр',true);S.bank=null;snd('gold')}else snd('err')}
  else if(a==='tax'){S.tax=false;S.taxTs=Date.now();let c;
-  if(x===0){c=Math.round(S.kr*taxRate());S.kr-=c;pop('Налог уплачен: −'+c+' кр')}
-  else if(x===1){if(Math.random()<.2){c=Math.round(S.kr*.25);S.kr-=c;pop('Инспектор отказался и оштрафовал: −'+c+' кр')}else{c=Math.round(S.kr*.07);S.kr-=c;pop('Взятка принята: −'+c+' кр')}}
-  else{if(Math.random()<.5)pop('Инспектор ушёл ни с чем!',true);else{c=Math.round(S.kr*.4);S.kr-=c;pop('Штраф за уклонение: −'+c+' кр')}}
+  if(x===0){c=Math.round(S.kr*taxRate());S.kr-=c;pop('Налог уплачен: −'+fmtN(c)+' кр')}
+  else if(x===1){if(Math.random()<Math.max(0,.2-.04*S.u.bribe)){c=Math.round(S.kr*.25);S.kr-=c;pop('Инспектор отказался и оштрафовал: −'+fmtN(c)+' кр')}else{c=Math.round(S.kr*.07);S.kr-=c;pop('Взятка принята: −'+fmtN(c)+' кр')}}
+  else{if(Math.random()<.5)pop('Инспектор ушёл ни с чем!',true);else{c=Math.round(S.kr*.4);S.kr-=c;pop('Штраф за уклонение: −'+fmtN(c)+' кр')}}
   snd('tax')}
  else if(a==='up'){const u=UPS[x];const c=cost(u);if(S.u[u.id]<u.max&&S.kr>=c){S.kr-=c;S.u[u.id]++;snd('buy')}else snd('err')}
- else if(a==='tab'){document.body.dataset.tab=['farm','up','bank'][x];window.scrollTo(0,0)}
- else if(a==='reset'){if(confirm('Удалить весь прогресс?')){const m=S.mute;S=fresh();S.mute=m}}
+ else if(a==='tab'){document.body.dataset.tab=['farm','up','bank','rb'][x];window.scrollTo(0,0)}
+ else if(a==='reset'){ask('Удалить весь прогресс, включая перерождения?',()=>{const m=S.mute;S=fresh();S.mute=m;render();save(true)})}
+ else if(a==='rebirth'){if(S.kr>=rbCost()){ask('Переродиться? Деньги, ферма и улучшения сбросятся, а множитель дохода станет ×'+(1+.1*(S.rb+1)).toFixed(2).replace('.',',')+'.',()=>{const rb=S.rb+1,m=S.mute;S=fresh();S.rb=rb;S.mute=m;snd('gold');pop('♻️ Перерождение №'+rb+'! Доход ×'+xm().toFixed(2).replace('.',','),true);render();save(true)})}else snd('err')}
  if(tg&&tg.HapticFeedback&&a!=='reset'&&a!=='mute')tg.HapticFeedback.impactOccurred('light');
  render();save();
 }
@@ -198,10 +212,10 @@ function tick(dt){
  if(S.u.sow){S.tp+=dt;if(S.tp>=8/S.u.sow){S.tp=0;const n=size()*size();for(let i=0;i<n;i++)if(!S.g[i]){plant(i);break}}}
  if(S.u.drone){S.td+=dt;const iv=4/S.u.drone;if(S.td>=iv){S.td=0;const i=S.g.findIndex(p=>p&&p.s==='dry');if(i>=0)water(i)}}
 }
-function catchup(sec){sec=Math.min(Math.max(sec,0),3600);while(sec>0){const d=Math.min(1,sec);tick(d);sec-=d}}
+function catchup(sec){sec=Math.min(Math.max(sec,0),3600*(1+S.u.shift));while(sec>0){const d=Math.min(1,sec);tick(d);sec-=d}}
 function render(){
  $('w').innerHTML='💧 '+Math.floor(S.w)+' / '+cap()+'<small>вода</small>';
- $('kr').innerHTML='🪙 '+S.kr+' кр<small>кредиты</small>';
+ $('kr').innerHTML='🪙 '+fmtN(S.kr)+' кр<small>доход ×'+xm().toFixed(2).replace('.',',')+'</small>';
  $('cyc').innerHTML=(night()?'🌙 Ночь':'☀️ День')+'<small>'+(night()?'до дня ':'до ночи ')+mmss(left())+'</small>';
  $('snd').textContent=S.mute?'🔇':'🔊';
  $('tag').textContent=(night()?'Ночь · рост ×'+String(nmul()).replace('.',',')+' · день через ':'День · рост ×1 · ночь через ')+mmss(left());
@@ -217,19 +231,28 @@ function render(){
  }
  g.innerHTML=h;
  $('seeds').innerHTML=CROPS.map((c,i)=>{
-  const lock=S.earned<c.at;
-  return '<div class="seed'+(S.sel===c.id?' sel':'')+(lock?' lock':'')+'" data-a="seed" data-x="'+i+'">'+c.e+' <b>'+c.n+'</b><small>Семена: '+seedCost(c)+' кр<br>Урожай: '+price(i)+' кр '+(mult(i)>1?'<span style="color:#7bd88f">▲+25%</span>':mult(i)<1?'<span style="color:#e86a5a">▼−20%</span>':'')+' · '+c.t+' с'+(c.nt?'<br>🌙 ночью без замедления':'')+(lock?'<br>🔒 откроется с '+c.at+' кр дохода':'')+'</small></div>';
+  const lock=S.earned<c.at||S.rb<(c.rb||0);
+  return '<div class="seed'+(S.sel===c.id?' sel':'')+(lock?' lock':'')+'" data-a="seed" data-x="'+i+'">'+c.e+' <b>'+c.n+'</b><small>Семена: '+fmtN(seedCost(c))+' кр<br>Урожай: '+fmtN(price(i))+' кр '+(mult(i)>1?'<span style="color:#7bd88f">▲+'+Math.round((mult(i)-1)*100)+'%</span>':mult(i)<1?'<span style="color:#e86a5a">▼−'+Math.round((1-mult(i))*100)+'%</span>':'')+' · '+c.t+' с'+(c.nt?'<br>🌙 ночью без замедления':'')+(lock?(S.rb<(c.rb||0)?'<br>🔒 с '+c.rb+'-го перерождения':'<br>🔒 откроется с '+fmtN(c.at)+' кр дохода'):'')+'</small></div>';
  }).join('');
  $('shint').textContent='Выбери семена и нажми на пустую грядку. Росток поливается нажатием (−1 вода), спелое — собирается. Цены на урожай обновятся через '+fmt(PER-Date.now()%PER)+'.';
  $('dg').textContent='+'+per()+' воды';
  const B=S.bank,dis=S.kr>=50?'ok':'';
- $('bank').innerHTML='<h3>🏦 Банк</h3>'+(B?(Date.now()>=B.at?'<div class="hint">Вклад созрел: '+B.ret+' кр</div><button class="buy ok" style="width:100%;margin-top:8px" data-a="take">Забрать +'+B.ret+' кр</button>':'<div class="hint">Вклад '+B.amt+' кр → '+B.ret+' кр. Осталось: '+fmt(B.at-Date.now())+'</div>'):'<div class="hint">Положи все свободные кредиты ('+S.kr+' кр, минимум 50).</div><button class="buy '+dis+'" style="width:100%;margin-top:8px" data-a="dep" data-x="0">Короткий вклад на 4 ч: +'+(8+2*S.u.bankb)+'%</button><button class="buy '+dis+'" style="width:100%;margin-top:8px" data-a="dep" data-x="1">Ночной вклад на 12 ч: +'+(20+2*S.u.bankb)+'%</button>');
- $('modal').innerHTML=S.tax?'<div class="modal"><div class="box"><h3>🕵️ Нагрянула налоговая!</h3><div class="hint">Требуют '+Math.round(taxRate()*100)+'% от наличных на счёте ('+S.kr+' кр). Как поступишь?</div><button class="buy ok" data-a="tax" data-x="0">Заплатить налог ('+Math.round(taxRate()*100)+'%): −'+Math.round(S.kr*taxRate())+' кр</button><button class="buy ok" data-a="tax" data-x="1">Дать взятку (7%): −'+Math.round(S.kr*.07)+' кр<small style="display:block;color:var(--dim)">20% шанс, что откажется и оштрафует на 25%</small></button><button class="buy ok" data-a="tax" data-x="2">Сослаться на закон<small style="display:block;color:var(--dim)">50% — уйдёт ни с чем, 50% — штраф 40%</small></button></div></div>':'';
+ $('bank').innerHTML='<h3>🏦 Банк</h3>'+(B?(Date.now()>=B.at?'<div class="hint">Вклад созрел: '+fmtN(B.ret)+' кр</div><button class="buy ok" style="width:100%;margin-top:8px" data-a="take">Забрать +'+fmtN(B.ret)+' кр</button>':'<div class="hint">Вклад '+fmtN(B.amt)+' кр → '+fmtN(B.ret)+' кр. Осталось: '+fmt(B.at-Date.now())+'</div>'):'<div class="hint">Положи все свободные кредиты ('+fmtN(S.kr)+' кр, минимум 50).</div><button class="buy '+dis+'" style="width:100%;margin-top:8px" data-a="dep" data-x="0">Короткий вклад на 4 ч: +'+(8+2*S.u.bankb)+'%</button><button class="buy '+dis+'" style="width:100%;margin-top:8px" data-a="dep" data-x="1">Ночной вклад на 12 ч: +'+(20+2*S.u.bankb)+'%</button>');
+ $('modal').innerHTML=S.tax?'<div class="modal"><div class="box"><h3>🕵️ Нагрянула налоговая!</h3><div class="hint">Требуют '+Math.round(taxRate()*100)+'% от наличных на счёте ('+fmtN(S.kr)+' кр). Как поступишь?</div><button class="buy ok" data-a="tax" data-x="0">Заплатить налог ('+Math.round(taxRate()*100)+'%): −'+fmtN(Math.round(S.kr*taxRate()))+' кр</button><button class="buy ok" data-a="tax" data-x="1">Дать взятку (7%): −'+fmtN(Math.round(S.kr*.07))+' кр<small style="display:block;color:var(--dim)">'+Math.round(Math.max(0,.2-.04*S.u.bribe)*100)+'% шанс, что откажется и оштрафует на 25%</small></button><button class="buy ok" data-a="tax" data-x="2">Сослаться на закон<small style="display:block;color:var(--dim)">50% — уйдёт ни с чем, 50% — штраф 40%</small></button></div></div>':'';
  $('nb1').textContent=UPS.some(u=>S.u[u.id]<u.max&&S.kr>=cost(u))?'●':'';$('nb2').textContent=(S.bank&&Date.now()>=S.bank.at)?'●':'';
+ const rc=rbCost(),nx=(1+.1*(S.rb+1)).toFixed(2).replace('.',','),pr=Math.min(100,S.kr/rc*100);
+ $('rbc').innerHTML='<h3>♻️ Перерождение</h3><div class="hint">Сбрось ферму, деньги и улучшения и получи постоянный бонус к доходу. Каждое следующее перерождение дороже, а цены в игре растут на 5% за каждое.</div>'
+ +'<div class="up"><div>Перерождений<small>сейчас доход ×'+xm().toFixed(2).replace('.',',')+'</small></div><b>'+S.rb+'</b></div>'
+ +'<div class="up"><div>После перерождения<small>новый множитель дохода</small></div><b>×'+nx+'</b></div>'
+ +'<div class="up"><div>Цена<small>у тебя '+fmtN(S.kr)+' кр</small></div><b>'+fmtN(rc)+' кр</b></div>'
+ +'<div class="bar"><i style="width:'+pr+'%"></i></div>'
+ +'<button class="buy '+(S.kr>=rc?'ok':'')+'" style="width:100%;margin-top:10px" data-a="rebirth">'+(S.kr>=rc?'Переродиться':'Не хватает '+fmtN(rc-S.kr)+' кр')+'</button>'
+ +'<div class="hint">Сохраняется: множитель, число перерождений, звук. Сбрасывается: деньги, вода, грядки, улучшения, вклады. Новые культуры открываются с 1-го и 3-го перерождения.</div>';
+ $('nb3').textContent=S.kr>=rc?'●':'';
  $('ups').innerHTML=UPS.map((u,i)=>{
   const lv=S.u[u.id],mx=lv>=u.max,c=cost(u);
   const d=u.id==='dome'?(mx?'Максимум: 7×7':'Поле станет '+(n+1)+'×'+(n+1)):u.d;
-  return '<div class="up"><div>'+u.n+' <span style="color:var(--dim)">'+'●'.repeat(lv)+'○'.repeat(u.max-lv)+'</span><small>'+d+'</small></div><button class="buy '+(mx?'max':(S.kr>=c?'ok':''))+'" '+(mx?'':'data-a="up" data-x="'+i+'"')+'>'+(mx?'макс':c+' кр')+'</button></div>';
+  return '<div class="up"><div>'+u.n+' <span style="color:var(--dim)">'+'●'.repeat(lv)+'○'.repeat(u.max-lv)+'</span><small>'+d+'</small></div><button class="buy '+(mx?'max':(S.kr>=c?'ok':''))+'" '+(mx?'':'data-a="up" data-x="'+i+'"')+'>'+(mx?'макс':fmtN(c)+' кр')+'</button></div>';
  }).join('');
 }
 if(S.ts)catchup((Date.now()-S.ts)/1000);
