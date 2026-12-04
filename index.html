@@ -54,7 +54,7 @@ body[data-tab=farm] .nav [data-x="0"],body[data-tab=up] .nav [data-x="1"],body[d
 </style>
 </head>
 <body data-tab="farm">
-<div class="toast" id="toast"></div><div id="modal"></div>
+<div class="toast" id="toast"></div><div id="modal"></div><div id="cmodal"></div>
 <div class="top">
   <div class="chip" id="w"></div><div class="chip" id="kr"></div><div class="chip" id="cyc"></div><div class="chip snd" id="snd" data-a="mute"></div>
 </div>
@@ -69,67 +69,68 @@ body[data-tab=farm] .nav [data-x="0"],body[data-tab=up] .nav [data-x="1"],body[d
 <button class="buy t t-up" style="width:100%" data-a="reset">Начать заново</button>
 <nav class="nav"><button data-a="tab" data-x="0">🌱<span>Ферма</span></button><button data-a="tab" data-x="1">🛠<span>Улучшения</span><u id="nb1"></u></button><button data-a="tab" data-x="2">🏦<span>Банк</span><u id="nb2"></u></button><button data-a="tab" data-x="3">♻️<span>Перерожд.</span><u id="nb3"></u></button></nav>
 <script>
-const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand();if(tg.disableVerticalSwipes)tg.disableVerticalSwipes()}catch(e){}}
 const CROPS=[
- {id:'potato',n:'Картофель',e:'🥔',cost:5,sell:12,t:14,at:0},
- {id:'salad',n:'Салат',e:'🥬',cost:12,sell:30,t:24,at:0},
- {id:'rice',n:'Рис',e:'🌾',cost:15,sell:38,t:27,at:25},
- {id:'cuc',n:'Огурец',e:'🥒',cost:18,sell:45,t:30,at:40},
- {id:'carrot',n:'Морковь',e:'🥕',cost:25,sell:62,t:35,at:80},
- {id:'onion',n:'Лук',e:'🧅',cost:32,sell:80,t:40,at:110},
- {id:'tomato',n:'Томат',e:'🍅',cost:40,sell:100,t:45,at:150},
- {id:'garlic',n:'Чеснок',e:'🧄',cost:52,sell:135,t:50,at:220},
- {id:'corn',n:'Кукуруза',e:'🌽',cost:70,sell:180,t:55,at:350},
- {id:'brocc',n:'Брокколи',e:'🥦',cost:90,sell:230,t:60,at:450},
- {id:'berry',n:'Клубника',e:'🍓',cost:120,sell:300,t:70,at:600},
- {id:'eggp',n:'Баклажан',e:'🍆',cost:150,sell:390,t:75,at:800},
- {id:'mush',n:'Лунный гриб',e:'🍄',cost:200,sell:520,t:85,at:1000,nt:1},
- {id:'chili',n:'Острый перец',e:'🌶',cost:250,sell:660,t:90,at:1200},
- {id:'melon',n:'Арбуз',e:'🍉',cost:300,sell:800,t:100,at:1500},
- {id:'cactus',n:'Кристальный кактус',e:'🌵',cost:400,sell:1000,t:120,at:2000},
- {id:'apple',n:'Яблоко',e:'🍎',cost:500,sell:1300,t:130,at:2400},
- {id:'pear',n:'Груша',e:'🍐',cost:650,sell:1700,t:145,at:3000},
- {id:'flower',n:'Звёздный цветок',e:'🌸',cost:800,sell:2200,t:150,at:4000},
- {id:'lemon',n:'Лимон',e:'🍋',cost:900,sell:2500,t:155,at:4600},
- {id:'orange',n:'Апельсин',e:'🍊',cost:1100,sell:2900,t:165,at:5200},
- {id:'peach',n:'Персик',e:'🍑',cost:1250,sell:3300,t:175,at:5800},
- {id:'mango',n:'Манго',e:'🥭',cost:1400,sell:3700,t:185,at:6500},
- {id:'gold',n:'Золотой ананас',e:'🍍',cost:1500,sell:4500,t:200,at:8000,rb:1},
- {id:'cherry',n:'Вишня',e:'🍒',cost:1900,sell:5600,t:215,at:10000,rb:1},
- {id:'coffee',n:'Кофейный куст',e:'☕',cost:2500,sell:7000,t:230,at:12000,rb:1},
- {id:'sunf',n:'Подсолнух',e:'🌻',cost:3400,sell:9500,t:245,at:16000,rb:1},
- {id:'orchid',n:'Лунная орхидея',e:'🌺',cost:4000,sell:13000,t:260,at:20000,rb:2},
- {id:'rose',n:'Роза Марса',e:'🌹',cost:6500,sell:21000,t:290,at:35000,rb:2},
- {id:'bamboo',n:'Бамбук',e:'🎋',cost:9000,sell:29000,t:310,at:50000,rb:2},
- {id:'lotus',n:'Кристальный лотос',e:'💠',cost:12000,sell:42000,t:330,at:80000,rb:2},
- {id:'palm',n:'Пальма',e:'🌴',cost:18000,sell:60000,t:360,at:110000,rb:3},
- {id:'coco',n:'Кокос',e:'🥥',cost:25000,sell:85000,t:380,at:150000,rb:3},
- {id:'fern',n:'Кристальный папоротник',e:'🌿',cost:36000,sell:125000,t:400,at:220000,rb:3},
- {id:'meteor',n:'Метеоритный перец',e:'☄️',cost:52000,sell:180000,t:430,at:320000,rb:3},
- {id:'pumpkin',n:'Нейтронная тыква',e:'🎃',cost:78000,sell:270000,t:460,at:480000,rb:4},
- {id:'vine',n:'Звёздная лоза',e:'⭐',cost:110000,sell:390000,t:490,at:700000,rb:4},
- {id:'grape',n:'Плазменный виноград',e:'🔮',cost:160000,sell:580000,t:520,at:1000000,rb:4},
- {id:'qmush',n:'Квантовый гриб',e:'🧬',cost:240000,sell:850000,t:550,at:1500000,rb:4,nt:1},
- {id:'sun2',n:'Солнечный подсолнух',e:'☀️',cost:360000,sell:1300000,t:580,at:2300000,rb:5},
- {id:'galaxy',n:'Галактический цветок',e:'🌌',cost:520000,sell:1900000,t:610,at:3400000,rb:5},
- {id:'nebula',n:'Туманная ягода',e:'🪐',cost:760000,sell:2800000,t:640,at:5000000,rb:5},
- {id:'brose',n:'Чёрная роза',e:'🥀',cost:1100000,sell:4200000,t:670,at:7500000,rb:5},
- {id:'timet',n:'Дерево времени',e:'⏳',cost:1700000,sell:6300000,t:700,at:11000000,rb:6},
- {id:'liana',n:'Алмазная лиана',e:'💎',cost:2500000,sell:9500000,t:730,at:17000000,rb:6},
- {id:'ether',n:'Эфирный росток',e:'✨',cost:3700000,sell:14000000,t:760,at:26000000,rb:6},
- {id:'utree',n:'Дерево Вселенной',e:'🌳',cost:5800000,sell:22000000,t:800,at:40000000,rb:6},
- {id:'mint',n:'Тёмная мята',e:'🍃',cost:8600000,sell:33000000,t:830,at:60000000,rb:7},
- {id:'pulsar',n:'Пульсарный перец',e:'💥',cost:13000000,sell:50000000,t:860,at:90000000,rb:7},
- {id:'cloud',n:'Облачный мох',e:'☁️',cost:19500000,sell:75000000,t:890,at:135000000,rb:7},
- {id:'comet',n:'Комета-дыня',e:'🌠',cost:28600000,sell:110000000,t:920,at:200000000,rb:7},
- {id:'aurora',n:'Сияющая лиана',e:'🌈',cost:43000000,sell:165000000,t:950,at:300000000,rb:8},
- {id:'ice',n:'Ледяной бутон',e:'❄️',cost:65000000,sell:250000000,t:980,at:450000000,rb:8},
- {id:'lava',n:'Лавовый корень',e:'🌋',cost:96000000,sell:370000000,t:1010,at:670000000,rb:8},
- {id:'storm',n:'Грозовой колос',e:'⚡',cost:146000000,sell:560000000,t:1040,at:1000000000,rb:8},
- {id:'void',n:'Росток пустоты',e:'🕳️',cost:218000000,sell:840000000,t:1070,at:1500000000,rb:9},
- {id:'dragon',n:'Драконий плод',e:'🐉',cost:325000000,sell:1250000000,t:1100,at:2300000000,rb:9},
- {id:'phoenix',n:'Цветок феникса',e:'🔥',cost:494000000,sell:1900000000,t:1130,at:3400000000,rb:9},
- {id:'world',n:'Мировое древо',e:'🌲',cost:728000000,sell:2800000000,t:1160,at:5000000000,rb:9}];
+ {id:'potato',n:'Картофель',e:'🥔',cost:5,sell:12,t:14},
+ {id:'salad',n:'Салат',e:'🥬',cost:12,sell:30,t:24},
+ {id:'rice',n:'Рис',e:'🌾',cost:15,sell:38,t:27},
+ {id:'cuc',n:'Огурец',e:'🥒',cost:18,sell:45,t:30},
+ {id:'carrot',n:'Морковь',e:'🥕',cost:25,sell:62,t:35,rb:1},
+ {id:'onion',n:'Лук',e:'🧅',cost:32,sell:80,t:40,rb:1},
+ {id:'tomato',n:'Томат',e:'🍅',cost:40,sell:100,t:45,rb:1},
+ {id:'garlic',n:'Чеснок',e:'🧄',cost:52,sell:135,t:50,rb:1},
+ {id:'corn',n:'Кукуруза',e:'🌽',cost:70,sell:180,t:55,rb:2},
+ {id:'brocc',n:'Брокколи',e:'🥦',cost:90,sell:230,t:60,rb:2},
+ {id:'berry',n:'Клубника',e:'🍓',cost:120,sell:300,t:70,rb:2},
+ {id:'eggp',n:'Баклажан',e:'🍆',cost:150,sell:390,t:75,rb:2},
+ {id:'mush',n:'Лунный гриб',e:'🍄',cost:200,sell:520,t:85,rb:3,nt:1},
+ {id:'chili',n:'Острый перец',e:'🌶',cost:250,sell:660,t:90,rb:3},
+ {id:'melon',n:'Арбуз',e:'🍉',cost:300,sell:800,t:100,rb:3},
+ {id:'cactus',n:'Кристальный кактус',e:'🌵',cost:400,sell:1000,t:120,rb:3},
+ {id:'apple',n:'Яблоко',e:'🍎',cost:500,sell:1300,t:130,rb:4},
+ {id:'pear',n:'Груша',e:'🍐',cost:650,sell:1700,t:145,rb:4},
+ {id:'flower',n:'Звёздный цветок',e:'🌸',cost:800,sell:2200,t:150,rb:4},
+ {id:'lemon',n:'Лимон',e:'🍋',cost:900,sell:2500,t:155,rb:4},
+ {id:'orange',n:'Апельсин',e:'🍊',cost:1100,sell:2900,t:165,rb:5},
+ {id:'peach',n:'Персик',e:'🍑',cost:1250,sell:3300,t:175,rb:5},
+ {id:'mango',n:'Манго',e:'🥭',cost:1400,sell:3700,t:185,rb:5},
+ {id:'gold',n:'Золотой ананас',e:'🍍',cost:1500,sell:4500,t:200,rb:5},
+ {id:'cherry',n:'Вишня',e:'🍒',cost:1900,sell:5600,t:215,rb:6},
+ {id:'coffee',n:'Кофейный куст',e:'☕',cost:2500,sell:7000,t:230,rb:6},
+ {id:'sunf',n:'Подсолнух',e:'🌻',cost:3400,sell:9500,t:245,rb:6},
+ {id:'orchid',n:'Лунная орхидея',e:'🌺',cost:4000,sell:13000,t:260,rb:6},
+ {id:'rose',n:'Роза Марса',e:'🌹',cost:6500,sell:21000,t:290,rb:7},
+ {id:'bamboo',n:'Бамбук',e:'🎋',cost:9000,sell:29000,t:310,rb:7},
+ {id:'lotus',n:'Кристальный лотос',e:'💠',cost:12000,sell:42000,t:330,rb:7},
+ {id:'palm',n:'Пальма',e:'🌴',cost:18000,sell:60000,t:360,rb:7},
+ {id:'coco',n:'Кокос',e:'🥥',cost:25000,sell:85000,t:380,rb:8},
+ {id:'fern',n:'Кристальный папоротник',e:'🌿',cost:36000,sell:125000,t:400,rb:8},
+ {id:'meteor',n:'Метеоритный перец',e:'☄️',cost:52000,sell:180000,t:430,rb:8},
+ {id:'pumpkin',n:'Нейтронная тыква',e:'🎃',cost:78000,sell:270000,t:460,rb:8},
+ {id:'vine',n:'Звёздная лоза',e:'⭐',cost:110000,sell:390000,t:490,rb:9},
+ {id:'grape',n:'Плазменный виноград',e:'🔮',cost:160000,sell:580000,t:520,rb:9},
+ {id:'qmush',n:'Квантовый гриб',e:'🧬',cost:240000,sell:850000,t:550,rb:9,nt:1},
+ {id:'sun2',n:'Солнечный подсолнух',e:'☀️',cost:360000,sell:1300000,t:580,rb:9},
+ {id:'galaxy',n:'Галактический цветок',e:'🌌',cost:520000,sell:1900000,t:610,rb:10},
+ {id:'nebula',n:'Туманная ягода',e:'🪐',cost:760000,sell:2800000,t:640,rb:10},
+ {id:'brose',n:'Чёрная роза',e:'🥀',cost:1100000,sell:4200000,t:670,rb:10},
+ {id:'timet',n:'Дерево времени',e:'⏳',cost:1700000,sell:6300000,t:700,rb:10},
+ {id:'liana',n:'Алмазная лиана',e:'💎',cost:2500000,sell:9500000,t:730,rb:11},
+ {id:'ether',n:'Эфирный росток',e:'✨',cost:3700000,sell:14000000,t:760,rb:11},
+ {id:'utree',n:'Дерево Вселенной',e:'🌳',cost:5800000,sell:22000000,t:800,rb:11},
+ {id:'mint',n:'Тёмная мята',e:'🍃',cost:8600000,sell:33000000,t:830,rb:11},
+ {id:'pulsar',n:'Пульсарный перец',e:'💥',cost:13000000,sell:50000000,t:860,rb:12},
+ {id:'cloud',n:'Облачный мох',e:'☁️',cost:19500000,sell:75000000,t:890,rb:12},
+ {id:'comet',n:'Комета-дыня',e:'🌠',cost:28600000,sell:110000000,t:920,rb:12},
+ {id:'aurora',n:'Сияющая лиана',e:'🌈',cost:43000000,sell:165000000,t:950,rb:12},
+ {id:'ice',n:'Ледяной бутон',e:'❄️',cost:65000000,sell:250000000,t:980,rb:13},
+ {id:'lava',n:'Лавовый корень',e:'🌋',cost:96000000,sell:370000000,t:1010,rb:13},
+ {id:'storm',n:'Грозовой колос',e:'⚡',cost:146000000,sell:560000000,t:1040,rb:13},
+ {id:'void',n:'Росток пустоты',e:'🕳️',cost:218000000,sell:840000000,t:1070,rb:13},
+ {id:'dragon',n:'Драконий плод',e:'🐉',cost:325000000,sell:1250000000,t:1100,rb:14},
+ {id:'phoenix',n:'Цветок феникса',e:'🔥',cost:494000000,sell:1900000000,t:1130,rb:14},
+ {id:'world',n:'Мировое древо',e:'🌲',cost:728000000,sell:2800000000,t:1160,rb:14}];
 const UPS=[
  {id:'tip',n:'Алмазная коронка',d:'+1 воды за бурение',base:30,max:5},
  {id:'tank',n:'Бак побольше',d:'+20 к запасу воды',base:40,max:5},
@@ -152,12 +153,17 @@ const UPS=[
  {id:'harv',n:'Дрон-сборщик',d:'Сам собирает спелый урожай',base:600,max:4},
  {id:'shift',n:'Ночная смена',d:'+1 ч работы фермы, пока тебя нет',base:700,max:5},
  {id:'sow',n:'Сеялка',d:'Сама сажает выбранные семена',base:800,max:4}];
-const KEY='moonfarm1',MAXG=49;
-const fresh=()=>({w:5,kr:10,earned:0,sel:'potato',t:0,mute:false,ts:0,rb:0,th:0,tp:0,bank:null,tax:false,taxTs:0,u:{dome:0,tip:0,tank:0,auto:0,drone:0,luck:0,seedd:0,grow:0,wtr:0,sell:0,lamp:0,bankb:0,dbl:0,lawyer:0,harv:0,sow:0,sprout:0,soil:0,analyst:0,bribe:0,shift:0},g:Array(MAXG).fill(null),ta:0,td:0});
-function norm(o){const f=fresh();o=Object.assign(f,o||{});o.u=Object.assign(fresh().u,o.u);while(o.g.length<MAXG)o.g.push(null);return o}
+const KEY='moonfarm1',MAXG=49,GW=7;
+const fresh=()=>({w:5,kr:10,earned:0,sel:'potato',t:0,mute:false,ts:0,ep:0,gv:2,rb:0,th:0,tp:0,bank:null,tax:false,taxTs:0,u:{dome:0,tip:0,tank:0,auto:0,drone:0,luck:0,seedd:0,grow:0,wtr:0,sell:0,lamp:0,bankb:0,dbl:0,lawyer:0,harv:0,sow:0,sprout:0,soil:0,analyst:0,bribe:0,shift:0},g:Array(MAXG).fill(null),ta:0,td:0});
+function norm(raw){
+ const o=Object.assign(fresh(),raw||{});o.u=Object.assign(fresh().u,o.u);
+ if(raw&&raw.g&&raw.gv!==2){const n=4+(o.u.dome||0),old=raw.g,g=Array(MAXG).fill(null);for(let i=0;i<n*n;i++)g[Math.floor(i/n)*GW+i%n]=old[i]||null;o.g=g;o.gv=2}
+ while(o.g.length<MAXG)o.g.push(null);
+ const c=CROPS.find(c=>c.id===o.sel);if(!c||(c.rb||0)>o.rb)o.sel='potato';
+ return o}
 let S; try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=fresh()}
 const size=()=>4+S.u.dome, cap=()=>20+S.u.tank*20, per=()=>1+S.u.tip;
-const xm=()=>1+.1*S.rb,infl=()=>1+.05*S.rb,rbCost=()=>Math.round(150000*Math.pow(3,S.rb));
+const xm=()=>1+.1*S.rb,xs=()=>xm().toFixed(2).replace('.',','),infl=()=>1+.05*S.rb,rbCost=()=>Math.round(15000*Math.pow(2.6,S.rb));
 const cost=u=>Math.round(u.base*infl()*Math.pow(2,S.u[u.id]));
 const night=()=>(S.t%120)>=60;
 const left=()=>night()?120-(S.t%120):60-(S.t%120);
@@ -165,8 +171,10 @@ const nmul=()=>night()?[.5,.6,.7,.8,.9,1][S.u.lamp]:1;
 const taxRate=()=>.15-.02*S.u.lawyer;
 const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
 const $=id=>document.getElementById(id);
+const _h={};
+function setH(id,h){if(_h[id]===h)return;_h[id]=h;const e=$(id),st=e.scrollTop;e.innerHTML=h;e.scrollTop=st}
 
-/* ---------- ЗВУК (синтезируется, файлы не нужны) ---------- */
+/* ---------- ЗВУК ---------- */
 let ac;
 function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 ['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
@@ -195,35 +203,39 @@ function save(cloud){
   }
  }catch(e){}
 }
+const newer=(a,b)=>a.ep!==b.ep?a.ep>b.ep:a.rb!==b.rb?a.rb>b.rb:a.ts>b.ts;
 function loadCloud(){
  try{
   if(tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9'))
    tg.CloudStorage.getItem(KEY,(e,v)=>{
     if(e||!v)return;
-    try{const c=norm(JSON.parse(v));if(c.ts>(S.ts||0)){S=c;catchup((Date.now()-c.ts)/1000);render()}}catch(x){}
+    try{const c=norm(JSON.parse(v));if(newer(c,S)){S=c;catchup((Date.now()-c.ts)/1000);render();save()}}catch(x){}
    });
  }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
+window.addEventListener('pagehide',()=>save(true));
 
 /* ---------- ИГРА ---------- */
 const PER=900000;
 function mult(i){const p=Math.floor(Date.now()/PER);const h=Math.sin(p*12.9898+(i+1)*78.233)*43758.5453;const f=h-Math.floor(h);return f<.33?.8+.04*S.u.analyst:f<.66?1:1.25}
 const price=i=>Math.round(CROPS[i].sell*mult(i)*(1+.05*S.u.sell)*xm());
 const seedCost=c=>Math.max(1,Math.round(c.cost*(1-.06*S.u.seedd)*infl()));
-function ask(m,f){if(tg&&tg.showConfirm&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.2'))tg.showConfirm(m,ok=>{if(ok)f()});else if(confirm(m))f()}
-function plant(x){const c=CROPS.find(c=>c.id===S.sel),k=seedCost(c);if(!S.g[x]&&S.kr>=k&&S.earned>=c.at&&S.rb>=(c.rb||0)){S.kr-=k;S.g[x]={c:c.id,s:'dry',p:.04*S.u.sprout};return true}return false}
-function harvest(x,auto){const p=S.g[x];const ci=CROPS.findIndex(c=>c.id===p.c);let v=price(ci);const gold=Math.random()<.05+.02*S.u.luck,dbl=Math.random()<.06*S.u.dbl;if(gold)v*=3;if(dbl)v*=2;S.kr+=v;S.earned+=v;S.g[x]=null;if(Math.random()<.08*S.u.soil)S.g[x]={c:p.c,s:'dry',p:0};if(!auto)snd(gold?'gold':'harvest');else if(gold)snd('gold');if(!auto||gold)pop((gold?'✨ ЗОЛОТО ×3  ':'')+(dbl?'🌾 ×2  ':'')+'+'+fmtN(v)+' кр',gold)}
 const SFX=['','к','м','b','t','qa','qi','sx'];
 function fmtN(n){n=Math.floor(n);if(n<1000)return String(n);if(n>=1e24)return n.toExponential(2).replace('+','').replace('.',',');let i=Math.min(Math.floor(Math.log10(n)/3),SFX.length-1),v=n/Math.pow(1000,i);while(i>0&&v<1){i--;v*=1000}const d=v<10?2:v<100?1:0,k=Math.pow(10,d);let t=(Math.floor(v*k+1e-6)/k).toFixed(d);if(d)t=t.replace(/0+$/,'').replace(/\.$/,'');return t.replace('.',',')+SFX[i]}
 const fmt=ms=>{const m=Math.max(1,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+' ч '+m%60+' мин':m+' мин'};
-let tt;function pop(t,g){const e=$('toast');e.textContent=t;e.className='toast show'+(g?' gold':'');clearTimeout(tt);tt=setTimeout(()=>e.className='toast',2200)}
+let tt;function pop(t,g){const e=$('toast');e.textContent=t;e.className='toast show'+(g?' gold':'');clearTimeout(tt);tt=setTimeout(()=>e.className='toast',2600)}
+let conf=null;
+function ask(m,f){conf={m,f}}
+function plant(x){const c=CROPS.find(c=>c.id===S.sel),k=seedCost(c);if(!S.g[x]&&S.kr>=k&&(c.rb||0)<=S.rb){S.kr-=k;S.g[x]={c:c.id,s:'dry',p:.04*S.u.sprout};return true}return false}
+function harvest(x,auto){const p=S.g[x];const ci=CROPS.findIndex(c=>c.id===p.c);let v=price(ci);const gold=Math.random()<.05+.02*S.u.luck,dbl=Math.random()<.06*S.u.dbl;if(gold)v*=3;if(dbl)v*=2;S.kr+=v;S.earned+=v;S.g[x]=null;if(Math.random()<.08*S.u.soil)S.g[x]={c:p.c,s:'dry',p:0};if(!auto)snd(gold?'gold':'harvest');else if(gold)snd('gold');if(!auto||gold)pop((gold?'✨ ЗОЛОТО ×3  ':'')+(dbl?'🌾 ×2  ':'')+'+'+fmtN(v)+' кр',gold)}
 function drill(n){S.w=Math.min(cap(),S.w+n)}
 function water(i){const p=S.g[i];if(p&&p.s==='dry'&&S.w>=1){if(Math.random()>=.12*S.u.wtr)S.w--;p.s='grow';return true}return false}
+function doRebirth(){const rb=S.rb+1,m=S.mute,ep=S.ep;S=fresh();S.rb=rb;S.mute=m;S.ep=ep;snd('gold');pop('♻️ Перерождение №'+rb+'! Доход ×'+xs()+' · новые семена: '+CROPS.filter(c=>c.rb===rb).map(c=>c.e).join(' '),true);render();save(true)}
 function act(a,x){
  if(a==='mute'){S.mute=!S.mute;if(!S.mute)snd('buy')}
  else if(a==='drill'){drill(per());snd('drill')}
- else if(a==='seed'){if(S.earned>=CROPS[x].at&&S.rb>=(CROPS[x].rb||0)){S.sel=CROPS[x].id;snd('plant')}else snd('err')}
+ else if(a==='seed'){if((CROPS[x].rb||0)<=S.rb){S.sel=CROPS[x].id;snd('plant')}else snd('err')}
  else if(a==='plot'){
   const p=S.g[x];
   if(!p){plant(x)?snd('plant'):snd('err')}
@@ -238,71 +250,77 @@ function act(a,x){
   snd('tax')}
  else if(a==='up'){const u=UPS[x];const c=cost(u);if(S.u[u.id]<u.max&&S.kr>=c){S.kr-=c;S.u[u.id]++;snd('buy')}else snd('err')}
  else if(a==='tab'){document.body.dataset.tab=['farm','up','bank','rb'][x];window.scrollTo(0,0)}
- else if(a==='reset'){ask('Удалить весь прогресс, включая перерождения?',()=>{const m=S.mute;S=fresh();S.mute=m;render();save(true)})}
- else if(a==='rebirth'){if(S.kr>=rbCost()){ask('Переродиться? Деньги, ферма и улучшения сбросятся, а множитель дохода станет ×'+(1+.1*(S.rb+1)).toFixed(2).replace('.',',')+'.',()=>{const rb=S.rb+1,m=S.mute;S=fresh();S.rb=rb;S.mute=m;snd('gold');pop('♻️ Перерождение №'+rb+'! Доход ×'+xm().toFixed(2).replace('.',','),true);render();save(true)})}else snd('err')}
- if(tg&&tg.HapticFeedback&&a!=='reset'&&a!=='mute')tg.HapticFeedback.impactOccurred('light');
+ else if(a==='reset'){ask('Удалить весь прогресс, включая перерождения?',()=>{const m=S.mute,ep=S.ep+1;S=fresh();S.mute=m;S.ep=ep;render();save(true)})}
+ else if(a==='rebirth'){
+  if(S.kr<rbCost())snd('err');
+  else if(S.bank){pop('Сначала забери вклад из банка');snd('err')}
+  else ask('Переродиться? Деньги, ферма и улучшения сбросятся, множитель дохода станет ×'+(1+.1*(S.rb+1)).toFixed(2).replace('.',',')+', откроются 4 новых семени.',doRebirth)}
+ else if(a==='cok'){const f=conf&&conf.f;conf=null;if(f)f()}
+ else if(a==='cno'){conf=null}
+ if(tg&&tg.HapticFeedback&&a!=='mute'&&a!=='cno')try{tg.HapticFeedback.impactOccurred('light')}catch(e){}
  render();save();
 }
-document.addEventListener('pointerdown',e=>{
- const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();
+document.addEventListener('pointerup',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
  act(b.dataset.a,b.dataset.x===undefined?undefined:+b.dataset.x);
 });
 function tick(dt){
  S.t+=dt;
- if(S.kr<5&&!S.g.some(p=>p))S.kr=5;
+ const mc=seedCost(CROPS[0]);if(S.kr<mc&&!S.g.some(p=>p))S.kr=mc;
  if(S.earned>=1000){if(!S.taxTs)S.taxTs=Date.now();const d2=Date.now()-S.taxTs;if(!S.tax&&d2>6e5&&(S.kr>=5000||(S.kr>=500&&d2>3*3600e3)))S.tax=true}
  const nm=nmul(),gm=1+.1*S.u.grow;
  S.g.forEach(p=>{if(p&&p.s==='grow'){const c=CROPS.find(c=>c.id===p.c);p.p+=dt*(c.nt?1:nm)*gm/c.t;if(p.p>=1){p.p=1;p.s='ripe'}}});
  if(S.u.auto){S.ta+=dt;const iv=3/S.u.auto;if(S.ta>=iv){S.ta=0;drill(1)}}
  if(S.u.harv){S.th+=dt;if(S.th>=6/S.u.harv){S.th=0;const i=S.g.findIndex(p=>p&&p.s==='ripe');if(i>=0)harvest(i,true)}}
- if(S.u.sow){S.tp+=dt;if(S.tp>=8/S.u.sow){S.tp=0;const n=size()*size();for(let i=0;i<n;i++)if(!S.g[i]){plant(i);break}}}
+ if(S.u.sow){S.tp+=dt;if(S.tp>=8/S.u.sow){S.tp=0;const n=size();out:for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!S.g[r*GW+c]){plant(r*GW+c);break out}}}
  if(S.u.drone){S.td+=dt;const iv=4/S.u.drone;if(S.td>=iv){S.td=0;const i=S.g.findIndex(p=>p&&p.s==='dry');if(i>=0)water(i)}}
 }
 function catchup(sec){sec=Math.min(Math.max(sec,0),3600*(1+S.u.shift));while(sec>0){const d=Math.min(1,sec);tick(d);sec-=d}}
 function render(){
- $('w').innerHTML='💧 '+Math.floor(S.w)+' / '+cap()+'<small>вода</small>';
- $('kr').innerHTML='🪙 '+fmtN(S.kr)+' кр<small>доход ×'+xm().toFixed(2).replace('.',',')+'</small>';
- $('cyc').innerHTML=(night()?'🌙 Ночь':'☀️ День')+'<small>'+(night()?'до дня ':'до ночи ')+mmss(left())+'</small>';
+ setH('w','💧 '+Math.floor(S.w)+' / '+cap()+'<small>вода</small>');
+ setH('kr','🪙 '+fmtN(S.kr)+' кр<small>доход ×'+xs()+'</small>');
+ setH('cyc',(night()?'🌙 Ночь':'☀️ День')+'<small>'+(night()?'до дня ':'до ночи ')+mmss(left())+'</small>');
  $('snd').textContent=S.mute?'🔇':'🔊';
  $('tag').textContent=(night()?'Ночь · рост ×'+String(nmul()).replace('.',',')+' · день через ':'День · рост ×1 · ночь через ')+mmss(left());
  const n=size(),g=$('grid');g.style.gridTemplateColumns='repeat('+n+',1fr)';
  g.style.fontSize=({4:26,5:22,6:18,7:15})[n]+'px';
  let h='';
- for(let i=0;i<n*n;i++){
-  const p=S.g[i];
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+  const i=r*GW+c,p=S.g[i];
   if(!p){h+='<div class="plot" data-a="plot" data-x="'+i+'"></div>';continue}
-  const c=CROPS.find(c=>c.id===p.c);
-  const ic=p.s==='ripe'?c.e:(p.p>0.5?'🌿':'🌱');
+  const cr=CROPS.find(k=>k.id===p.c);
+  const ic=p.s==='ripe'?cr.e:(p.p>0.5?'🌿':'🌱');
   h+='<div class="plot '+p.s+'" data-a="plot" data-x="'+i+'">'+(p.s==='dry'&&n<6?'<b>полить</b>':'')+ic+(p.s==='grow'?'<i style="width:'+(p.p*100)+'%"></i>':'')+'</div>';
  }
- g.innerHTML=h;
- let lk=0,hid=0;
+ setH('grid',h);
+ let hid=0;
  const sh=CROPS.map((c,i)=>{
-  const lock=S.earned<c.at||S.rb<(c.rb||0);
-  if(lock&&++lk>2){hid++;return ''}
-  return '<div class="seed'+(S.sel===c.id?' sel':'')+(lock?' lock':'')+'" data-a="seed" data-x="'+i+'">'+c.e+' <b>'+c.n+'</b><small>Семена: '+fmtN(seedCost(c))+' кр<br>Урожай: '+fmtN(price(i))+' кр '+(mult(i)>1?'<span style="color:#7bd88f">▲+'+Math.round((mult(i)-1)*100)+'%</span>':mult(i)<1?'<span style="color:#e86a5a">▼−'+Math.round((1-mult(i))*100)+'%</span>':'')+' · '+c.t+' с'+(c.nt?'<br>🌙 ночью без замедления':'')+(lock?(S.rb<(c.rb||0)?'<br>🔒 с '+c.rb+'-го перерождения':'<br>🔒 откроется с '+fmtN(c.at)+' кр дохода'):'')+'</small></div>';
+  const rq=c.rb||0,lock=rq>S.rb;
+  if(lock&&rq!==S.rb+1){hid++;return ''}
+  return '<div class="seed'+(S.sel===c.id?' sel':'')+(lock?' lock':'')+'" data-a="seed" data-x="'+i+'">'+c.e+' <b>'+c.n+'</b><small>Семена: '+fmtN(seedCost(c))+' кр<br>Урожай: '+fmtN(price(i))+' кр '+(mult(i)>1?'<span style="color:#7bd88f">▲+'+Math.round((mult(i)-1)*100)+'%</span>':mult(i)<1?'<span style="color:#e86a5a">▼−'+Math.round((1-mult(i))*100)+'%</span>':'')+' · '+c.t+' с'+(c.nt?'<br>🌙 ночью без замедления':'')+(lock?'<br>🔒 откроется с '+rq+'-го перерождения':'')+'</small></div>';
  }).join('');
- $('seeds').innerHTML=sh+(hid?'<div class="hint" style="grid-column:1/3;margin:0">🔒 Ещё '+hid+' семян откроются позже</div>':'');
+ setH('seeds',sh+(hid?'<div class="hint" style="grid-column:1/3;margin:0">🔒 Ещё '+hid+' семян откроются с дальнейшими перерождениями</div>':''));
  $('shint').textContent='Выбери семена и нажми на пустую грядку. Росток поливается нажатием (−1 вода), спелое — собирается. Цены на урожай обновятся через '+fmt(PER-Date.now()%PER)+'.';
  $('dg').textContent='+'+per()+' воды';
  const B=S.bank,dis=S.kr>=50?'ok':'';
- $('bank').innerHTML='<h3>🏦 Банк</h3>'+(B?(Date.now()>=B.at?'<div class="hint">Вклад созрел: '+fmtN(B.ret)+' кр</div><button class="buy ok" style="width:100%;margin-top:8px" data-a="take">Забрать +'+fmtN(B.ret)+' кр</button>':'<div class="hint">Вклад '+fmtN(B.amt)+' кр → '+fmtN(B.ret)+' кр. Осталось: '+fmt(B.at-Date.now())+'</div>'):'<div class="hint">Положи все свободные кредиты ('+fmtN(S.kr)+' кр, минимум 50).</div><button class="buy '+dis+'" style="width:100%;margin-top:8px" data-a="dep" data-x="0">Короткий вклад на 4 ч: +'+(8+2*S.u.bankb)+'%</button><button class="buy '+dis+'" style="width:100%;margin-top:8px" data-a="dep" data-x="1">Ночной вклад на 12 ч: +'+(20+2*S.u.bankb)+'%</button>');
- $('modal').innerHTML=S.tax?'<div class="modal"><div class="box"><h3>🕵️ Нагрянула налоговая!</h3><div class="hint">Требуют '+Math.round(taxRate()*100)+'% от наличных на счёте ('+fmtN(S.kr)+' кр). Как поступишь?</div><button class="buy ok" data-a="tax" data-x="0">Заплатить налог ('+Math.round(taxRate()*100)+'%): −'+fmtN(Math.round(S.kr*taxRate()))+' кр</button><button class="buy ok" data-a="tax" data-x="1">Дать взятку (7%): −'+fmtN(Math.round(S.kr*.07))+' кр<small style="display:block;color:var(--dim)">'+Math.round(Math.max(0,.2-.04*S.u.bribe)*100)+'% шанс, что откажется и оштрафует на 25%</small></button><button class="buy ok" data-a="tax" data-x="2">Сослаться на закон<small style="display:block;color:var(--dim)">50% — уйдёт ни с чем, 50% — штраф 40%</small></button></div></div>':'';
+ setH('bank','<h3>🏦 Банк</h3>'+(B?(Date.now()>=B.at?'<div class="hint">Вклад созрел: '+fmtN(B.ret)+' кр</div><button class="buy ok" style="width:100%;margin-top:8px" data-a="take">Забрать +'+fmtN(B.ret)+' кр</button>':'<div class="hint">Вклад '+fmtN(B.amt)+' кр → '+fmtN(B.ret)+' кр. Осталось: '+fmt(B.at-Date.now())+'</div>'):'<div class="hint">Положи все свободные кредиты ('+fmtN(S.kr)+' кр, минимум 50).</div><button class="buy '+dis+'" style="width:100%;margin-top:8px" data-a="dep" data-x="0">Короткий вклад на 4 ч: +'+(8+2*S.u.bankb)+'%</button><button class="buy '+dis+'" style="width:100%;margin-top:8px" data-a="dep" data-x="1">Ночной вклад на 12 ч: +'+(20+2*S.u.bankb)+'%</button>'));
+ setH('modal',S.tax?'<div class="modal"><div class="box"><h3>🕵️ Нагрянула налоговая!</h3><div class="hint">Требуют '+Math.round(taxRate()*100)+'% от наличных на счёте ('+fmtN(S.kr)+' кр). Как поступишь?</div><button class="buy ok" data-a="tax" data-x="0">Заплатить налог ('+Math.round(taxRate()*100)+'%): −'+fmtN(Math.round(S.kr*taxRate()))+' кр</button><button class="buy ok" data-a="tax" data-x="1">Дать взятку (7%): −'+fmtN(Math.round(S.kr*.07))+' кр<small style="display:block;color:var(--dim)">'+Math.round(Math.max(0,.2-.04*S.u.bribe)*100)+'% шанс, что откажется и оштрафует на 25%</small></button><button class="buy ok" data-a="tax" data-x="2">Сослаться на закон<small style="display:block;color:var(--dim)">50% — уйдёт ни с чем, 50% — штраф 40%</small></button></div></div>':'');
+ setH('cmodal',conf?'<div class="modal" style="z-index:40"><div class="box"><h3>Подтверди</h3><div class="hint">'+conf.m+'</div><button class="buy ok" data-a="cok">Да</button><button class="buy" data-a="cno">Отмена</button></div></div>':'');
  $('nb1').textContent=UPS.some(u=>S.u[u.id]<u.max&&S.kr>=cost(u))?'●':'';$('nb2').textContent=(S.bank&&Date.now()>=S.bank.at)?'●':'';
  const rc=rbCost(),nx=(1+.1*(S.rb+1)).toFixed(2).replace('.',','),pr=Math.min(100,S.kr/rc*100),nxt=CROPS.filter(c=>c.rb===S.rb+1);
- $('rbc').innerHTML='<h3>♻️ Перерождение</h3><div class="hint">Сбрось ферму, деньги и улучшения и получи постоянный бонус к доходу. Каждое следующее перерождение дороже, а цены в игре растут на 5% за каждое.</div>'
- +'<div class="up"><div>Перерождений<small>сейчас доход ×'+xm().toFixed(2).replace('.',',')+'</small></div><b>'+S.rb+'</b></div>'
+ setH('rbc','<h3>♻️ Перерождение</h3><div class="hint">Сбрось ферму, деньги и улучшения и получи постоянный бонус к доходу и 4 новых семени. Каждое следующее перерождение дороже, а цены в игре растут на 5% за каждое.</div>'
+ +'<div class="up"><div>Перерождений<small>сейчас доход ×'+xs()+'</small></div><b>'+S.rb+'</b></div>'
  +'<div class="up"><div>После перерождения<small>новый множитель дохода</small></div><b>×'+nx+'</b></div>'
  +'<div class="up"><div>Цена<small>у тебя '+fmtN(S.kr)+' кр</small></div><b>'+fmtN(rc)+' кр</b></div>'
  +'<div class="bar"><i style="width:'+pr+'%"></i></div>'
  +'<button class="buy '+(S.kr>=rc?'ok':'')+'" style="width:100%;margin-top:10px" data-a="rebirth">'+(S.kr>=rc?'Переродиться':'Не хватает '+fmtN(rc-S.kr)+' кр')+'</button>'
- +'<div class="hint">Сохраняется: множитель, число перерождений, звук. Сбрасывается: деньги, вода, грядки, улучшения, вклады. '+(nxt.length?'Следующее перерождение откроет семена: '+nxt.map(c=>c.e+' '+c.n).join(', ')+'.':'Новых семян больше нет, но множитель дохода продолжает расти.')+'</div>';
+ +'<div class="hint">Сохраняется: множитель, открытые семена, число перерождений, звук. Сбрасывается: деньги, вода, грядки, улучшения, вклады (перед перерождением забери вклад). '+(nxt.length?'Следующее перерождение откроет семена: '+nxt.map(c=>c.e+' '+c.n).join(', ')+'.':'Новых семян больше нет, но множитель дохода продолжает расти.')+'</div>');
  $('nb3').textContent=S.kr>=rc?'●':'';
- $('ups').innerHTML=UPS.map((u,i)=>{
+ setH('ups',UPS.map((u,i)=>{
   const lv=S.u[u.id],mx=lv>=u.max,c=cost(u);
   const d=u.id==='dome'?(mx?'Максимум: 7×7':'Поле станет '+(n+1)+'×'+(n+1)):u.d;
   return '<div class="up"><div>'+u.n+' <span style="color:var(--dim)">'+'●'.repeat(lv)+'○'.repeat(u.max-lv)+'</span><small>'+d+'</small></div><button class="buy '+(mx?'max':(S.kr>=c?'ok':''))+'" '+(mx?'':'data-a="up" data-x="'+i+'"')+'>'+(mx?'макс':fmtN(c)+' кр')+'</button></div>';
- }).join('');
+ }).join(''));
 }
 if(S.ts)catchup((Date.now()-S.ts)/1000);
 let last=performance.now();
